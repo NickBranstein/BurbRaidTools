@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+._*
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Packaging output
+.release/
+*.zip
+
+# Local Claude Code settings
+.claude/settings.local.json

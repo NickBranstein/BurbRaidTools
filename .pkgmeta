@@ -1,0 +1,10 @@
+# Used by the BigWigs packager (CurseForge / Wago / GitHub releases).
+package-as: BurbRaidTools
+
+ignore:
+  - README.md
+  - CLAUDE.md
+  - .luarc.json
+  - .editorconfig
+  - .vscode
+  - .claude

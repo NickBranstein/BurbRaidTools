@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json",
+  "runtime.version": "Lua 5.1",
+  "diagnostics.globals": [
+    "BurbRaidToolsDB",
+    "BurbRaidTools_OnAddonCompartmentClick",
+    "SLASH_BURBRAIDTOOLS1",
+    "SLASH_BURBRAIDTOOLS2"
+  ],
+  "workspace.ignoreDir": [".release"]
+}
