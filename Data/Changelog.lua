@@ -6,8 +6,8 @@ local _, ns = ...
 -- Releasing a tag requires a matching top entry (tests/run.lua checks this on a tagged commit).
 -- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
 local CHANGELOG = {
-    { version = "1.0.0-beta", notes = {
-        "First beta release.",
+    { version = "1.0.0", notes = {
+        "First release.",
     } },
 }
 
