@@ -1,0 +1,49 @@
+name: Release
+
+# Runs only when a version tag is pushed (1.0.0, 1.1.0-beta, ...). Ordinary pushes build nothing.
+# Tags containing "alpha" or "beta" publish as alpha/beta files; anything else is a full release.
+on:
+  push:
+    tags:
+      - "[0-9]*"
+
+permissions:
+  contents: write # create the GitHub Release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the packager needs full history and tags for the version and release notes
+
+      # Never publish a commit-numbered build: the commit being packaged must carry the pushed tag,
+      # so the packager's version is the tag itself. Guards against future trigger changes.
+      - name: Require a tagged commit
+        run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ] || ! git tag --points-at HEAD | grep -qxF "$GITHUB_REF_NAME"; then
+            echo "::error::Releases only run for a pushed tag on the commit being built (got $GITHUB_REF_TYPE '$GITHUB_REF_NAME')."
+            exit 1
+          fi
+
+      - name: Install Lua tools
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-check
+
+      # Lint + tests. On a tag this also fails if the tag doesn't match the top changelog entry,
+      # so nothing is published without release notes.
+      - name: Check
+        run: make check
+
+      # Upload only this version's notes. Fails if the tag has no changelog entry.
+      - name: Release notes
+        run: luajit scripts/changelog.lua --notes "$GITHUB_REF_NAME" > RELEASE_NOTES.md
+
+      # Same packager version as `make package` (see Makefile). Each site is skipped unless both its
+      # project ID is in the TOC (## X-Curse-Project-ID / ## X-Wago-ID) and its token secret is set.
+      - name: Package and publish
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}

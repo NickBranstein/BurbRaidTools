@@ -1,9 +1,23 @@
-# Used by the BigWigs packager (CurseForge / Wago / GitHub releases).
+# BigWigs packager config: used by `make package` locally and by CI for releases.
 package-as: BurbRaidTools
 
+# Release notes uploaded to CurseForge / Wago / GitHub: only the version being released.
+# RELEASE_NOTES.md is generated (not committed) by `make package` and the release workflow from
+# Data/Changelog.lua. The full history stays in CHANGELOG.md, which still ships in the zip.
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+# RELEASE_NOTES.md is read by the packager from the repo; it isn't shipped to players.
+# (Keep comments on their own lines: the packager's YAML reader takes inline comments as part of the value.)
 ignore:
+  - RELEASE_NOTES.md
   - README.md
   - CLAUDE.md
+  - Makefile
+  - scripts
+  - tests
+  - .luacheckrc
   - .luarc.json
   - .editorconfig
   - .vscode

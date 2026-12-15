@@ -5,7 +5,12 @@
     "BurbRaidToolsDB",
     "BurbRaidTools_OnAddonCompartmentClick",
     "SLASH_BURBRAIDTOOLS1",
-    "SLASH_BURBRAIDTOOLS2"
+    "SLASH_BURBRAIDTOOLS2",
+    "SlashCmdList",
+    "StaticPopupDialogs"
   ],
-  "workspace.ignoreDir": [".release"]
+  "workspace.ignoreDir": [
+    ".release",
+    "tests"
+  ]
 }

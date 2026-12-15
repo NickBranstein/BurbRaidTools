@@ -1,0 +1,61 @@
+-- Text for the Features and Changelog tabs.
+local _, ns = ...
+
+
+-- Add newest entries at the top. Each version is the git tag it ships as (no "v": 1.0.0, 1.1.0-beta).
+-- Releasing a tag requires a matching top entry (tests/run.lua checks this on a tagged commit).
+-- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
+local CHANGELOG = {
+    { version = "1.0.0-beta", notes = {
+        "First beta release.",
+    } },
+}
+
+local FEATURES = {
+    { "Quick bar", {
+        "Small movable bar: ready check, pull, break, roll, Raid Groups, healthstones, message buttons and world markers.",
+        "Pick which buttons show, horizontal or vertical layout, scale, lock, and an option to only show it in a raid.",
+    } },
+    { "Messages", {
+        "Up to 12 saved messages (loot rules, Discord, etc.) sent with one click.",
+        "Each message picks its channel: Auto, Raid, Raid Warning, Party, Guild or Say.",
+    } },
+    { "Loot rolls", {
+        "Start a timed roll for an item: /roll = main spec, /roll 99 = off spec.",
+        "Announces the winner (main spec beats off spec), calls ties, first roll counts.",
+    } },
+    { "Timers and markers", {
+        "Ready check, pull timer and break timer with a countdown bar and raid announcements.",
+        "Optional DBM / BigWigs break bar. World marker buttons (left-click place, right-click clear).",
+    } },
+    { "Raid Groups", {
+        "All 8 groups with class colors, raid lead / assist / master looter icons.",
+        "Raid-wide and per-group buff coverage using real spell icons (or short words).",
+        "Talent-dependent buffs are confirmed through Burb Raid Tools reports, or by inspecting players who don't have the addon (like View Talents).",
+        "Move and swap players live, or plan moves first and apply them all at once.",
+        "Preview mode with a sample raid: /brt groups preview",
+    } },
+    { "Invites and assists", {
+        "Auto-invite anyone who whispers a keyword (default: inv, invite), optionally guild members only.",
+        "Turns a full party into a raid automatically. Auto-promote a list of names to assist when they join.",
+    } },
+    { "Master looter", {
+        "Right-click a player in Raid Groups to make them master looter (raid leader only).",
+    } },
+    { "Healthstones", {
+        "Quiet check of who has a healthstone - runs on your ready check or when you click the button.",
+        "Players need Burb Raid Tools to report; others show a grey question mark.",
+    } },
+    { "Totem assignments", {
+        "Plan each shaman's Earth, Fire, Water and Air totem with talent-aware auto-suggest.",
+        "Warnings for duplicate or missing raid-wide totems. Post to raid or whisper each shaman.",
+    } },
+    { "Look and feel", {
+        "Modern Dark or Forever Classic theme, accent colors, minimap button.",    } },
+    { "Slash commands", {
+        "/brt help lists everything. Common ones: /brt, /brt groups, /brt totems, /brt hs, /brt pull, /brt break, /brt roll.",
+    } },
+}
+
+ns.CHANGELOG = CHANGELOG
+ns.FEATURES = FEATURES

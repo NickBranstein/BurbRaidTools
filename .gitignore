@@ -14,3 +14,12 @@
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Downloaded build tools (make package)
+.tools/
+
+# Packager secrets (API tokens) - never commit
+.env
+
+# Per-release notes, generated for the packager
+RELEASE_NOTES.md

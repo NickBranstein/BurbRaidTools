@@ -1,10 +1,46 @@
 ## Interface: 16001, 120105, 120107
-## Title: Burb Raid Tools |cffffb347(v1 beta)|r
+## Title: Burb Raid Tools
 ## Notes: Raid leading quick actions: message buttons, MS/OS rolls, world markers, ready check, pull and break timers.
 ## Author: Burb
-## Version: 1.0
+## Version: @project-version@
 ## SavedVariables: BurbRaidToolsDB
 ## IconTexture: Interface\AddOns\BurbRaidTools\Media\icon
 ## AddonCompartmentFunc: BurbRaidTools_OnAddonCompartmentClick
 
-BurbRaidTools.lua
+# Load order matters: each file reads what earlier files put in the shared namespace.
+Core\Core.lua
+Core\Chat.lua
+
+Data\Changelog.lua
+Data\Buffs.lua
+Data\Totems.lua
+Data\Markers.lua
+Data\PreviewRaid.lua
+
+UI\Theme.lua
+UI\Widgets.lua
+
+Modules\Timers.lua
+Modules\Rolls.lua
+Modules\Roster.lua
+Modules\Healthstones.lua
+Modules\Talents.lua
+Modules\Totems.lua
+Modules\AutoInvite.lua
+Modules\Honk.lua
+Modules\Version.lua
+
+UI\Pages\Messages.lua
+UI\Pages\Rolls.lua
+UI\Pages\Timers.lua
+UI\Pages\Settings.lua
+UI\Pages\Info.lua
+UI\MainWindow.lua
+UI\QuickBar.lua
+UI\Minimap.lua
+UI\TotemPanel.lua
+UI\RaidGroups.lua
+
+UI\OptionsPanel.lua
+Core\Commands.lua
+Core\Events.lua
