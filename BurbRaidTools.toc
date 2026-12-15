@@ -3,6 +3,7 @@
 ## Notes: Raid leading quick actions: message buttons, MS/OS rolls, world markers, ready check, pull and break timers.
 ## Author: Burb
 ## X-License: MIT
+## X-Curse-Project-ID: 1877666
 ## Version: @project-version@
 ## SavedVariables: BurbRaidToolsDB
 ## IconTexture: Interface\AddOns\BurbRaidTools\Media\icon
