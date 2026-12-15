@@ -49,3 +49,7 @@ Editor support: VS Code with the Lua and WoW API extensions (see `.vscode/extens
 | `scripts/changelog.lua` | Generates `CHANGELOG.md` (full history) and per-release notes from `Data/Changelog.lua` |
 | `.github/workflows/release.yml` | Tag-triggered release: check, package, publish |
 | `.pkgmeta` | BigWigs packager config (package name, release notes, files left out of the zip) |
+
+## License
+
+[MIT](LICENSE)
