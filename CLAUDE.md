@@ -37,7 +37,8 @@ WoW addon for the **WoW: Forever** client (raid-leading helpers). Lua 5.1, WoW U
 
 ## Conventions
 - 4-space indent, LF line endings.
-- The TOC targets several interface versions (`16001, 120105, 120107`). Guard APIs that may not exist on every client:
+- The TOC targets WoW: Forever only (`16001`); the packager turns each interface number into a CurseForge game
+  version, so don't add retail ones. Guard APIs that may not exist on the client:
   `(C_AddOns and C_AddOns.X) or LegacyX`.
 - Two themes ("modern" and "forever"); create widgets through the `ns.Button/Edit/Check/...` helpers or `ns.Reg`
   so theme switching restyles them.

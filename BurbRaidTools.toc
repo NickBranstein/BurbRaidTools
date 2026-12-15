@@ -1,4 +1,4 @@
-## Interface: 16001, 120105, 120107
+## Interface: 16001
 ## Title: Burb Raid Tools
 ## Notes: Raid leading quick actions: message buttons, MS/OS rolls, world markers, ready check, pull and break timers.
 ## Author: Burb
