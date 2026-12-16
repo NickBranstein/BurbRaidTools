@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#2b4763"/><stop offset=".6" stop-color="#162434"/><stop offset="1" stop-color="#0c131c"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#c98a2b"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#e6edf4"/><stop offset=".5" stop-color="#a3b3c2"/></linearGradient>
+<g id="sword">
+<path d="M-10 112 L-10 -155 L0 -178 L10 -155 L10 112Z" fill="url(#steel)" stroke="#0c131c" stroke-width="3"/>
+<rect x="-6" y="120" width="12" height="32" fill="#6b4226" stroke="#0c131c" stroke-width="3"/>
+<rect x="-32" y="110" width="64" height="13" rx="5" fill="url(#gold)" stroke="#0c131c" stroke-width="3"/>
+<circle cy="157" r="10" fill="url(#gold)" stroke="#0c131c" stroke-width="3"/>
+</g>
+</defs>
+<rect width="1280" height="640" fill="url(#bg)"/>
+<rect x="14" y="14" width="1252" height="612" rx="28" fill="none" stroke="url(#gold)" stroke-width="7"/>
+<g transform="translate(340 14) scale(1.5)">
+
+
+<use href="#sword" transform="translate(200 168) rotate(-52)"/>
+<use href="#sword" transform="translate(200 168) rotate(52)"/>
+<g transform="translate(77 28) scale(.48)" stroke-linejoin="round">
+<path id="h" d="M114 4 L208 92 Q256 84 304 92 L398 4 L452 280 Q456 305 448 328 L400 462 L256 508 L112 462 L64 328 Q56 305 60 280Z" fill="#34363d" stroke="#0c131c" stroke-width="16"/>
+<path d="M130 48 L184 98 Q148 120 122 158Z M382 48 L328 98 Q364 120 390 158Z" fill="#59606d"/>
+<path d="M256 150 L304 222 L372 282 L448 326 L400 462 L256 508 L112 462 L64 326 L140 282 L208 222Z" fill="#e9ebf0"/>
+<path d="M256 508 L400 462 L448 326 Q385 435 256 452 Q127 435 64 326 L112 462Z" fill="#cbd2dd"/>
+<g><circle cx="182" cy="255" r="45" fill="#86d3f5"/><circle cx="330" cy="255" r="45" fill="#86d3f5"/>
+<circle cx="186" cy="255" r="22" fill="#0b0c10"/><circle cx="326" cy="255" r="22" fill="#0b0c10"/>
+<circle cx="194" cy="246" r="8" fill="#fff"/><circle cx="334" cy="246" r="8" fill="#fff"/></g>
+<ellipse cx="256" cy="366" rx="56" ry="39" fill="#0b0c10"/><ellipse cx="240" cy="351" rx="19" ry="8" fill="#4b505c"/>
+<path d="M256 404 V424 M214 424 Q236 448 256 424 Q276 448 298 424" fill="none" stroke="#0b0c10" stroke-width="9" stroke-linecap="round"/>
+</g>
+<g text-anchor="middle" font-family="Avenir Next,Helvetica Neue,Arial" font-weight="900">
+<text x="200" y="336" font-size="66" textLength="210" fill="url(#gold)" stroke="#0c131c" stroke-width="8" paint-order="stroke" stroke-linejoin="round">BURB</text>
+<text x="200" y="373" font-size="28" textLength="236" fill="#eef3f8">RAID TOOLS</text>
+</g>
+</g>
+<g text-anchor="middle" font-family="Avenir Next,Helvetica Neue,Arial" font-weight="700">
+<text x="225" y="215" font-size="34" fill="#eef3f8">Ready checks</text><rect x="190" y="252" width="70" height="4" rx="2" fill="url(#gold)"/><text x="225" y="320" font-size="34" fill="#eef3f8">Pull &amp; break timers</text><rect x="190" y="357" width="70" height="4" rx="2" fill="url(#gold)"/><text x="225" y="425" font-size="34" fill="#eef3f8">Loot rolls</text><text x="1055" y="215" font-size="34" fill="#eef3f8">Raid groups</text><rect x="1020" y="252" width="70" height="4" rx="2" fill="url(#gold)"/><text x="1055" y="320" font-size="34" fill="#eef3f8">Buff coverage</text><rect x="1020" y="357" width="70" height="4" rx="2" fill="url(#gold)"/><text x="1055" y="425" font-size="34" fill="#eef3f8">Totem plans</text>
+</g></svg>
