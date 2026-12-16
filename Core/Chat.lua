@@ -96,7 +96,8 @@ BRT.Send = Send
 --   HQ|nonce|version          healthstone query, sent to the group
 --   HR|nonce|version|count    healthstone reply, whispered to the asker
 --   TQ|nonce|version          talent query, sent to the group
---   TR|nonce|version|flags    talent reply, whispered to the asker (flags: comma-separated talent keys)
+--   TR|nonce|version|flags    talent reply, whispered to the asker (flags: comma-separated talent keys,
+--                             plus role_tank/healer/melee/ranged since 1.1.0)
 --   VQ|-|version              version announce, to guild/group at login and on joining a group
 --   VR|-|version              version reply, whispered only by players with a newer version
 -- The nonce is a random id per probe: replies must echo it, so stale replies are dropped ("-" when unused).

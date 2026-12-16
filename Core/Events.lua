@@ -40,6 +40,7 @@ BRT:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
         self:OnWhisper(arg1, arg2)
     elseif event == "PLAYER_ENTERING_WORLD" or event == "PARTY_LEADER_CHANGED" then
         self:LayoutBar()
+        if event == "PLAYER_ENTERING_WORLD" then ns.SelectCurrentRaidNote() end
     elseif event == "PLAYER_REGEN_ENABLED" then
         if self.layoutPending then self.layoutPending = nil self:LayoutBar() end
     elseif event == "CHAT_MSG_SYSTEM" then

@@ -676,6 +676,97 @@ test("MatchTalents flags tracked talents with points in them", function()
     eq(t.lotp, true)
 end)
 
+test("roles: talents, game assignment, manual pick, then a class guess", function()
+    local prot = { { name = "Shield Slam", rank = 1 }, { name = "Defiance", rank = 5 }, { name = "Cruelty", rank = 5 } }
+    eq(ns.RoleFromTalents(prot, "WARRIOR"), "tank", "most points win")
+    eq(ns.RoleFromTalents({ { name = "Toughness", rank = 5 } }, "SHAMAN"), "melee", "same talent name, other class")
+    eq(ns.RoleFromTalents({ { name = "Shadowform", rank = 0 } }, "PRIEST"), nil, "no points")
+    eq(ns.MatchTalents(prot, nil, "WARRIOR").role_tank, true, "role flag travels with the talents")
+
+    local function Is(m, role, source, msg)
+        local r, s = ns.RoleOf(m)
+        eq(r, role, msg) eq(s, source, msg)
+    end
+    ns.G.preview = false
+    local w = { name = "Wally", class = "WARRIOR", unit = "raid9", online = true }
+    Is({ name = "Maggie", class = "MAGE" }, "ranged", "class", "one-role class")
+    Is(w, "melee", "guess", "talents unknown")
+    Is({ name = "Pia", class = "PRIEST" }, "ranged", "guess", "unknown priest counts as dps")
+    Is({ name = "Sam", class = "SHAMAN" }, "melee", "guess", "unknown shaman counts as dps")
+    DB.reportedTalents[ns.NormName("Wally")] = { trueshot = true }
+    Is(w, "melee", "guess", "report from before 1.1.0")
+    DB.inspectedTalents[ns.NormName("Wally")] = { role_tank = true, at = os.time() }
+    Is(w, "tank", "talents", "inspect fills in for an old report")
+    _G.UnitGroupRolesAssigned = function() return "DAMAGER" end
+    Is(w, "melee", "guess", "the game says damage")
+    _G.UnitGroupRolesAssigned = function() return "HEALER" end
+    Is(w, "healer", "game", "assigned in game")
+    _G.UnitGroupRolesAssigned = nil
+    ns.SetRoleOverride(w, "ranged")
+    Is(w, "ranged", "manual", "manual pick wins")
+    ns.SetRoleOverride(w, nil)
+    Is(w, "tank", "talents", "back to automatic")
+    DB.reportedTalents[ns.NormName("Wally")], DB.inspectedTalents[ns.NormName("Wally")] = nil, nil
+end)
+
+test("role counts in the preview raid add up", function()
+    BRT:ToggleGroups("preview")
+    local c = ns.CountRoles(ns.G.members)
+    eq(c.total, 38, "total")
+    eq(c.tank + c.healer + c.melee + c.ranged, 38, "everyone has a role")
+    eq(c.tank, 3, "tanks")
+    eq(c.healer, 6, "healers: only known ones, unknown players count as dps")
+    local text = ns.gwin.roleCounts:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    eq(text, "Players: 38     Tanks: 3     Healers: 6     Melee: 13     Ranged: 16", "summary line")
+    ns.SetRoleOverride(ns.G.members[2], "tank")
+    eq(ns.CountRoles(ns.G.members).tank, 4, "override counts")
+    eq(next(DB.roleOverrides), nil, "preview picks aren't saved")
+    BRT:ToggleGroups("live")
+end)
+
+test("raid notes: saved per raid, switched by instance ID", function()
+    local function Enter(kind, id)
+        _G.GetInstanceInfo = function() return "Some name", kind, 1, "", 40, 0, false, id end
+        stub.FireEvent(BRT, "PLAYER_ENTERING_WORLD")
+    end
+    local edit = ns.notesPanel.edit
+    local function Type(text) edit:SetText(text) edit:Fire("OnTextChanged", true) end
+    eq(ns.SelectedNote().name, "General", "starts on General")
+    Type("bring flasks")
+    Enter("raid", 2981)
+    eq(ns.SelectedNote().name, "Hyjal Summit", "switches in a listed raid")
+    eq(edit:GetText(), "", "empty note")
+    Type("disease totem")
+    Enter("raid", 2832)
+    eq(ns.SelectedNote().name, "Hyjal Summit", "an unlisted raid changes nothing")
+    Enter("none", 249)
+    eq(ns.SelectedNote().name, "Hyjal Summit", "only raids count")
+    Enter("raid", 249)
+    eq(ns.SelectedNote().name, "Onyxia's Lair")
+    ns.SelectNote(ns.NOTES[1])
+    eq(edit:GetText(), "bring flasks", "General kept its text")
+    eq(DB.raidNotes[2981], "disease totem", "Hyjal kept its text")
+    Type(" \n")
+    eq(DB.raidNotes.general, nil, "blank notes aren't stored")
+    DB.selectedNote = 99999
+    eq(ns.SelectedNote().name, "General", "unknown selection falls back")
+    _G.GetInstanceInfo = nil
+    DB.raidNotes, DB.selectedNote = {}, "general"
+end)
+
+test("raid notes panel stays closed until opened, and remembers it", function()
+    BRT:ToggleGroups("live")
+    eq(ns.notesPanel:IsShown(), false, "closed by default")
+    ns.gwin.notesBtn:Fire("OnClick")
+    eq(ns.notesPanel:IsShown(), true, "button opens it")
+    ns.notesPanel:Hide() ns.gwin:Hide() -- what Escape does
+    ns.gwin:Show()
+    eq(ns.notesPanel:IsShown(), true, "reopens with the window")
+    ns.notesPanel.close:Fire("OnClick")
+    eq(DB.notesShown, false, "X closes it for good")
+    ns.gwin:Hide()
+end)
+
 ------------------------------------------------------------------------
 -- Auto-invite / auto-promote parsing
 ------------------------------------------------------------------------

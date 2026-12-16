@@ -6,7 +6,10 @@ local _, ns = ...
 -- Releasing a tag requires a matching top entry (tests/run.lua checks this on a tagged commit).
 -- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
 local CHANGELOG = {
-    { version = "1.0.1", notes = {
+    { version = "1.1.0", notes = {
+        "Raid Groups shows the player count and how many tanks, healers, melee and ranged you have.",
+        "Right-click a player in Raid Groups to set their role by hand.",
+        "New Notes button in Raid Groups: keep private notes for each raid. Your note for the raid you're in is picked automatically.",
         "Fixed saved messages to Guild or Say being blocked by the game.",
         "Honk now pops up a button to click, since the game blocks automatic guild messages.",
         "Messages that can't be sent while the game has chat locked now say so instead of causing an error.",
@@ -35,10 +38,12 @@ local FEATURES = {
         "Optional DBM / BigWigs break bar. World marker buttons (left-click place, right-click clear).",
     } },
     { "Raid Groups", {
+        "Player count with tank, healer, melee and ranged totals, worked out from talents (right-click a player to correct one).",
         "All 8 groups with class colors, raid lead / assist / master looter icons.",
         "Raid-wide and per-group buff coverage using real spell icons (or short words).",
         "Talent-dependent buffs are confirmed through Burb Raid Tools reports, or by inspecting players who don't have the addon (like View Talents).",
         "Move and swap players live, or plan moves first and apply them all at once.",
+        "Private notes for each raid in a side panel, switched automatically when you enter that raid.",
         "Preview mode with a sample raid: /brt groups preview",
     } },
     { "Invites and assists", {

@@ -13,6 +13,8 @@ local BuffCovered, RenderTotems = ns.BuffCovered, ns.RenderTotems
 local WhisperTotems, PostTotems, AutoSuggestTotems = ns.WhisperTotems, ns.PostTotems, ns.AutoSuggestTotems
 local RAID_BUFFS, GROUP_BUFFS, PREVIEW_ROSTER = ns.RAID_BUFFS, ns.GROUP_BUFFS, ns.PREVIEW_ROSTER
 local ELEMENTS, ELEMENT_COLOR = ns.ELEMENTS, ns.ELEMENT_COLOR
+local ROLES, ROLE_BY_KEY = ns.ROLES, ns.ROLE_BY_KEY
+local RoleOf, RoleOverride, SetRoleOverride, CountRoles = ns.RoleOf, ns.RoleOverride, ns.SetRoleOverride, ns.CountRoles
 local DB
 ns.OnLoad(function(db) DB = db end)
 
@@ -145,6 +147,12 @@ local function ShowSlotMenu(slot)
             else
                 root:CreateButton(label, function() SetMasterLooter(m) end)
             end
+            local sub = root:CreateButton("Role")
+            local function Pick(text, role)
+                sub:CreateRadio(text, function() return RoleOverride(m) == role end, function() SetRoleOverride(m, role) end)
+            end
+            Pick("Automatic", nil)
+            for _, r in ipairs(ROLES) do Pick(r.name, r.key) end
             root:CreateButton(CANCEL or "Cancel", function() end)
         end)
     else
@@ -260,6 +268,17 @@ local function StyleSlot(slot, m)
     if G.selected == m.name then slot:SetBackdropBorderColor(Accent()) end
 end
 
+-- "Players: 38   Tanks: 3   Healers: 9 ..." for the whole raid.
+local function RoleCountText()
+    local counts = CountRoles(G.members)
+    local parts = { ("Players: |cffffffff%d|r"):format(counts.total) }
+    for _, r in ipairs(ROLES) do
+        local c = r.color
+        table.insert(parts, ("|cff%02x%02x%02x%s:|r |cffffffff%d|r"):format(c[1] * 255, c[2] * 255, c[3] * 255, r.plural, counts[r.key]))
+    end
+    return table.concat(parts, "     ")
+end
+
 Render = function()
     if not gwin or not gwin:IsShown() then return end
     ResetBadges()
@@ -276,7 +295,7 @@ Render = function()
     gwin.hsBtn:SetSelected(DB.hsShow)
     gwin.totemBtn:SetSelected(DB.totemsShow)
     if DB.hsShow then gwin.hint:SetText(HSSummary())
-    else gwin.hint:SetText("Drag or click to move - right-click for loot options") end
+    else gwin.hint:SetText("Drag or click to move - right-click for loot and role") end
     do
         local methodName, isMaster = GetLootInfo()
         local ml
@@ -293,6 +312,11 @@ Render = function()
     local raidClasses = {}
     for _, m in ipairs(G.members) do if m.class then raidClasses[m.class] = true end end
 
+    gwin.roleCounts:SetText(RoleCountText())
+    y = y + 22
+
+    gwin.lootText:ClearAllPoints()
+    gwin.lootText:SetPoint("TOPRIGHT", -14, -y - 2)
     gwin.raidLabel:ClearAllPoints()
     gwin.raidLabel:SetPoint("TOPLEFT", 12, -y)
     gwin.raidLabel:SetText(G.preview and "Raid-wide  |cffffd100(preview raid)|r" or "Raid-wide")
@@ -479,12 +503,18 @@ local function CreateGroupsWindow()
     Tooltip(gwin.previewBtn, "Preview", "Fill the panel with a sample 38-player raid to try it out.",
         "Nothing you do in preview touches a real group.")
 
+    gwin.notesBtn = TB("Notes", 60, function() ns.ShowNotes(not DB.notesShown) end)
+    gwin.notesBtn:SetPoint("LEFT", gwin.previewBtn, "RIGHT", 3, 0)
+    Tooltip(gwin.notesBtn, "Raid notes", "Your own notes for each raid, such as which boss needs a certain totem.")
+    ns.CreateNotesPanel(gwin)
+
     gwin.lootText = Label(gwin, "", F_SMALL)
-    gwin.lootText:SetPoint("TOPRIGHT", -14, -68)
     gwin.lootText:SetJustifyH("RIGHT")
+    gwin.roleCounts = Label(gwin, "")
+    gwin.roleCounts:SetPoint("TOP", 0, -67)
     gwin.raidLabel = Label(gwin, "Raid-wide")
     gwin.groupsLabel = Label(gwin, "Groups")
-    gwin.hint = Label(gwin, "Drag or click to move - right-click for loot options", F_SMALL)
+    gwin.hint = Label(gwin, "Drag or click to move - right-click for loot and role", F_SMALL)
 
     local pb = CreateFrame("Frame", nil, gwin, "BackdropTemplate")
     pb:SetHeight(26)
@@ -540,6 +570,12 @@ local function CreateGroupsWindow()
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:SetText(ShortName(m.name), ClassColor(m.class))
                 GameTooltip:AddLine(ClassName(m.class), 0.8, 0.8, 0.8)
+                local role, source = RoleOf(m)
+                if role then
+                    local how = source == "manual" and " (set by you)" or source == "guess" and " (guess - talents unknown)" or ""
+                    local r = ROLE_BY_KEY[role]
+                    GameTooltip:AddLine(r.name .. how, unpack(r.color))
+                end
                 if m.rank == 2 then GameTooltip:AddLine("Raid leader", 1, 0.82, 0)
                 elseif m.rank == 1 then GameTooltip:AddLine("Assistant", 1, 0.82, 0) end
                 if m.isML then GameTooltip:AddLine("Master looter", 1, 0.82, 0) end
@@ -552,7 +588,7 @@ local function CreateGroupsWindow()
                     elseif st == "offline" then GameTooltip:AddLine("Healthstone: unknown (offline)", 0.6, 0.6, 0.6) end
                 end
                 if not m.online then GameTooltip:AddLine("Offline", 0.6, 0.6, 0.6) end
-                GameTooltip:AddLine("Right-click: loot options", 0.5, 0.5, 0.5)
+                GameTooltip:AddLine("Right-click: loot and role options", 0.5, 0.5, 0.5)
                 if G.plan and G.plan[m.name] and G.plan[m.name] ~= m.group then
                     GameTooltip:AddLine(("Planned: group %d -> %d"):format(m.group, G.plan[m.name]), 1, 0.82, 0)
                 end
@@ -591,10 +627,10 @@ function BRT:ToggleGroups(mode)
             G.plan, G.selected, G.applying = nil, nil, false
             if wantPreview then
                 G.previewML = "Thorgrim"
-                G.pvTotems, G.pvTalents = nil, nil
+                G.pvTotems, G.pvTalents, G.pvRoles = nil, nil, nil
                 G.previewRoster = {}
                 for _, p in ipairs(PREVIEW_ROSTER) do
-                    table.insert(G.previewRoster, { name = p[1], class = p[2], group = p[3], rank = p[4] })
+                    table.insert(G.previewRoster, { name = p[1], class = p[2], group = p[3], rank = p[4], role = p[5] })
                 end
                 GStatus("Preview: a sample raid. Nothing here touches a real group.")
             else

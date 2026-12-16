@@ -16,6 +16,8 @@ Core\Chat.lua
 Data\Changelog.lua
 Data\Buffs.lua
 Data\Totems.lua
+Data\Roles.lua
+Data\Raids.lua
 Data\Markers.lua
 Data\PreviewRaid.lua
 
@@ -27,6 +29,8 @@ Modules\Rolls.lua
 Modules\Roster.lua
 Modules\Healthstones.lua
 Modules\Talents.lua
+Modules\Roles.lua
+Modules\Notes.lua
 Modules\Totems.lua
 Modules\AutoInvite.lua
 Modules\Honk.lua
@@ -41,6 +45,7 @@ UI\MainWindow.lua
 UI\QuickBar.lua
 UI\Minimap.lua
 UI\TotemPanel.lua
+UI\NotesPanel.lua
 UI\RaidGroups.lua
 
 UI\OptionsPanel.lua

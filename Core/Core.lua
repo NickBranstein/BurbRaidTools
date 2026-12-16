@@ -49,6 +49,10 @@ local DEFAULTS = {
     shamanTalents = {},
     reportedTalents = {},
     inspectedTalents = {},
+    roleOverrides = {}, -- player name -> role picked by hand in Raid Groups
+    raidNotes = {}, -- instance ID (or "general") -> text
+    selectedNote = "general",
+    notesShown = false,
     hsOnReadyCheck = true,
     honk = false,
     bar = {
@@ -130,8 +134,8 @@ end
 -- so every window is rebuilt from the defaults.
 local function ResetAllSettings()
     StaticPopupDialogs.BURBRAIDTOOLS_RESET = StaticPopupDialogs.BURBRAIDTOOLS_RESET or {
-        text = "Reset all Burb Raid Tools settings?\n\nThis also deletes your saved messages and totem "
-            .. "assignments, then reloads the UI.",
+        text = "Reset all Burb Raid Tools settings?\n\nThis also deletes your saved messages, raid notes and "
+            .. "totem assignments, then reloads the UI.",
         button1 = YES or "Yes", button2 = NO or "No",
         OnAccept = function()
             wipe(BurbRaidToolsDB)

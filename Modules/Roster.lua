@@ -27,14 +27,15 @@ local function CollectMembers()
     local list = {}
     if G.preview then
         for _, p in ipairs(G.previewRoster) do
-            table.insert(list, { name = p.name, class = p.class, group = p.group, rank = p.rank or 0, online = true, preview = p,
+            table.insert(list, { name = p.name, class = p.class, group = p.group, rank = p.rank or 0, online = true, preview = p, previewRole = p.role,
                 isML = (p.name == G.previewML) })
         end
     elseif IsInRaid() then
         for i = 1, GetNumGroupMembers() do
-            local name, rank, subgroup, _, _, class, _, online, _, _, isML = GetRaidRosterInfo(i)
+            local name, rank, subgroup, _, _, class, _, online, _, raidRole, isML = GetRaidRosterInfo(i)
             if name and not (issecretvalue and issecretvalue(name)) then
-                table.insert(list, { name = name, class = class, group = subgroup, rank = rank or 0, online = online, index = i, isML = isML, unit = "raid" .. i })
+                table.insert(list, { name = name, class = class, group = subgroup, rank = rank or 0, online = online, index = i, isML = isML, unit = "raid" .. i,
+                    mainTank = raidRole == "MAINTANK" })
             end
         end
     else

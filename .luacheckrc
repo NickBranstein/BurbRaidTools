@@ -34,13 +34,13 @@ read_globals = {
     -- Functions
     "Ambiguate", "CanInspect", "ChatEdit_InsertLink", "ClearInspectPlayer", "ConvertToRaid",
     "DoReadyCheck", "GetActiveSpecGroup", "GetAddOnMetadata", "GetCurrentKeyBoardFocus",
-    "GetCursorPosition", "GetGameTime", "GetItemCount", "GetLootMethod", "GetMinimapShape",
+    "GetCursorPosition", "GetGameTime", "GetInstanceInfo", "GetItemCount", "GetLootMethod", "GetMinimapShape",
     "GetNormalizedRealmName", "GetNumGroupMembers", "GetNumTalentTabs", "GetNumTalents",
     "GetRaidRosterInfo", "GetSpellInfo", "GetSpellTexture", "GetTalentInfo", "GetTime",
     "GetUnitName", "InCombatLockdown", "InviteUnit", "IsGuildMember", "IsInGroup", "IsInGuild",
     "IsInRaid", "IsPlayerSpell", "IsSpellKnown", "NotifyInspect", "PromoteToAssistant",
     "SendChatMessage", "SetLootMethod", "SetRaidSubgroup", "SwapRaidSubgroup",
-    "UnitClass", "UnitExists", "UnitGUID", "UnitInParty", "UnitInRaid", "UnitIsConnected",
+    "UnitClass", "UnitExists", "UnitGUID", "UnitGroupRolesAssigned", "UnitInParty", "UnitInRaid", "UnitIsConnected",
     "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitIsUnit", "UnitName", "issecretvalue",
     -- Constants
     "CANCEL", "LE_PARTY_CATEGORY_HOME", "LE_PARTY_CATEGORY_INSTANCE", "LOCALIZED_CLASS_NAMES_MALE",

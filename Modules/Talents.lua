@@ -151,9 +151,11 @@ local function ScanTalents(isInspect)
     return list
 end
 
--- Turns a talent list into our flag table (resto, guard, moonkin, ...).
-MatchTalents = function(list, t)
+-- Turns a talent list into our flag table (resto, guard, moonkin, ...). With a class, also flags the role.
+MatchTalents = function(list, t, class)
     t = t or {}
+    local role = class and ns.RoleFromTalents(list, class)
+    if role then t[ns.RoleFlag(role)] = true end
     for _, tal in ipairs(list) do
         if tal.rank > 0 then
             local lname = tal.name:lower()
@@ -173,7 +175,8 @@ local function MyTalents()
     local t = {}
     for _, tl in ipairs(BUFF_TALENTS) do if KnowsAny(tl) then t[tl.key] = true end end
     for _, tl in ipairs(TOTEM_TALENTS) do if KnowsAny(tl) then t[tl.key] = true end end
-    MatchTalents(ScanTalents(), t)
+    local _, class = UnitClass("player")
+    MatchTalents(ScanTalents(), t, class)
     myTalentCache, myTalentTime = t, GetTime()
     return t
 end
@@ -209,6 +212,8 @@ function BRT:PrintMyTalents()
     for _, tl in ipairs(TOTEM_TALENTS) do if t[tl.key] then table.insert(names, tl.name) end end
     for _, tl in ipairs(BUFF_TALENTS) do if t[tl.key] then table.insert(names, tl.name) end end
     Print(#names > 0 and ("Detected talents: " .. table.concat(names, ", ")) or "No tracked totem or buff talents detected.")
+    local role = ns.RoleFromFlags(t)
+    if role then Print("Role from talents: " .. ns.ROLE_BY_KEY[role].name) end
     local scan, shown = ScanTalents(), {}
     for _, tal in ipairs(scan) do
         local l = tal.name:lower()
@@ -258,6 +263,14 @@ local function TalentReport(m)
     if e then return e, "inspect" end
 end
 
+-- The role a player's talents point to, or nil if unknown. Reports from before 1.1.0 carry no role,
+-- so fall through to an inspect result.
+local function TalentRole(m)
+    if G.preview then return m.previewRole end
+    if IsMe(m) then return ns.RoleFromFlags(MyTalents()) end
+    return ns.RoleFromFlags(DB.reportedTalents[NormName(m.name)]) or ns.RoleFromFlags(InspectedFor(m))
+end
+
 HasTalent = function(m, key)
     local t = TalentReport(m)
     if t then return t[key] and true or false, true end
@@ -268,8 +281,8 @@ end
 
 -- Inspect fallback -------------------------------------------------------
 -- For players without Burb Raid Tools: inspect them (one at a time, nearby, out of combat)
--- and read their talents. Only classes whose talents change a buff or totem are inspected.
-local INSPECT_CLASSES = { DRUID = true, HUNTER = true, PALADIN = true, PRIEST = true, SHAMAN = true }
+-- and read their talents. Only classes whose talents change a buff, totem or role are inspected.
+local INSPECT_CLASSES = { DRUID = true, HUNTER = true, PALADIN = true, PRIEST = true, SHAMAN = true, WARRIOR = true }
 -- The server throttles inspect requests, so this is a paced queue:
 --  * one request at a time, then wait for INSPECT_READY (or a timeout)
 --  * start ~2s apart; every unanswered request slows the queue down, answers speed it back up
@@ -347,6 +360,12 @@ InspectStep = function()
     ScheduleInspect(0.5)
 end
 
+-- No addon report, or one from before 1.1.0 that doesn't say the role.
+local function NeedsInspect(m)
+    local r = DB.reportedTalents[NormName(m.name)]
+    return not r or (not ns.FIXED_ROLE[m.class] and not ns.RoleFromFlags(r))
+end
+
 function BRT:QueueInspects()
     if G.preview or not IsInGroup() or not NotifyInspect then return end
     if INS.running then return end -- already working through the raid
@@ -354,8 +373,8 @@ function BRT:QueueInspects()
     INS.done, INS.far, INS.failed = 0, 0, 0
     for _, m in ipairs(G.members) do
         if INSPECT_CLASSES[m.class] and m.unit and m.online and not IsMe(m)
-            and not DB.reportedTalents[NormName(m.name)] and not InspectedFor(m) then
-            table.insert(INS.queue, { name = m.name, unit = m.unit })
+            and not InspectedFor(m) and NeedsInspect(m) then
+            table.insert(INS.queue, { name = m.name, unit = m.unit, class = m.class })
         end
     end
     INS.total = #INS.queue
@@ -384,7 +403,7 @@ function BRT:ReadInspected(b)
     if spent == 0 then
         INS.failed = INS.failed + 1 -- no usable data; don't record a false "doesn't have it"
     else
-        local t = MatchTalents(list)
+        local t = MatchTalents(list, nil, b.job.class)
         t.at = time()
         DB.inspectedTalents[NormName(b.job.name)] = t
         INS.done = INS.done + 1
@@ -400,6 +419,7 @@ ns.TotemStore = TotemStore
 ns.TalentStore = TalentStore
 ns.HasTalent = HasTalent
 ns.TalentReport = TalentReport
+ns.TalentRole = TalentRole
 ns.BuffCovered = BuffCovered
 ns.Shamans = Shamans
 ns.MatchTalents = MatchTalents

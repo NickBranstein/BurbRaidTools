@@ -179,6 +179,7 @@ local function CreateWindow(globalName, titleText, w, h)
     close.HL:SetAllPoints()
     close:SetScript("OnClick", function() f:Hide() end)
     Reg(close, "close")
+    f.close = close
     Reg(f, "window")
     return f
 end
