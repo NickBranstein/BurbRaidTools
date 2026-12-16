@@ -1,7 +1,8 @@
--- Honk: says "Honk" in guild chat when Goose Guy comes online (Settings > Honk).
+-- Honk: when Goose Guy comes online, offers a button that says "Honk" in guild chat (Settings > Honk).
+-- It needs the click: the game blocks automated messages to guild chat.
 local _, ns = ...
 local BRT = ns.BRT
-local SendChat, NormName, IsGuildmate = ns.SendChat, ns.NormName, ns.IsGuildmate
+local NormName, IsGuildmate = ns.NormName, ns.IsGuildmate
 local DB
 ns.OnLoad(function(db) DB = db end)
 
@@ -19,6 +20,14 @@ local function BuildOnlinePattern()
 end
 local ONLINE_PATTERN
 
+StaticPopupDialogs.BURBRAIDTOOLS_HONK = {
+    text = GOOSE .. " is online.",
+    button1 = "Honk",
+    button2 = CANCEL or "Cancel",
+    OnAccept = function() if IsInGuild() then ns.Send("Honk", "GUILD") end end,
+    timeout = 60, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
 local lastHonk
 function BRT:OnHonkSystemMessage(msg)
     if not DB.honk or type(msg) ~= "string" then return end
@@ -31,7 +40,7 @@ function BRT:OnHonkSystemMessage(msg)
     if lastHonk and now - lastHonk < COOLDOWN then return end
     lastHonk = now
     C_Timer.After(DELAY, function()
-        if DB.honk and IsInGuild() then pcall(SendChat, "Honk", "GUILD") end
+        if DB.honk and IsInGuild() and not InCombatLockdown() then StaticPopup_Show("BURBRAIDTOOLS_HONK") end
     end)
 end
 

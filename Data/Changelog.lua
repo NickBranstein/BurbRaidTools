@@ -6,6 +6,12 @@ local _, ns = ...
 -- Releasing a tag requires a matching top entry (tests/run.lua checks this on a tagged commit).
 -- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
 local CHANGELOG = {
+    { version = "1.0.1", notes = {
+        "Fixed saved messages to Guild or Say being blocked by the game.",
+        "Honk now pops up a button to click, since the game blocks automatic guild messages.",
+        "Messages that can't be sent while the game has chat locked now say so instead of causing an error.",
+        "Now listed for WoW: Forever only.",
+    } },
     { version = "1.0.0", notes = {
         "First release.",
     } },

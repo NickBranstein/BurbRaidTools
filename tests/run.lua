@@ -526,7 +526,10 @@ test("honk: Goose Guy coming online in the guild gets one Honk", function()
     _G.IsGuildMember = function(n) return guild[n] or false end
     S.inGuild, S.now = true, (S.now or 0) + 1000
     local function Honks()
+        stub.popup = nil
         stub.flushTimers()
+        eq(#stub.sent, 0, "never sent from a timer (the game blocks automated guild messages)")
+        if stub.popup == "BURBRAIDTOOLS_HONK" then StaticPopupDialogs.BURBRAIDTOOLS_HONK.OnAccept() end
         local n = 0
         for _, m in ipairs(stub.sent) do if m[1] == "Honk" and m[2] == "GUILD" then n = n + 1 end end
         stub.sent = {}
@@ -559,6 +562,30 @@ test("honk: Goose Guy coming online in the guild gets one Honk", function()
 
     _G.IsGuildMember = nil
     DB.honk = false
+end)
+
+test("guild messages are sent during the click, not from a timer", function()
+    S.inGuild = true
+    stub.sent = {}
+    ns.Send("one\ntwo", "GUILD")
+    eq(#stub.sent, 2, "both lines sent immediately")
+    stub.flushTimers()
+    eq(#stub.sent, 2, "nothing left on a timer")
+end)
+
+test("chat lockdown: nothing is sent, and Send says why", function()
+    S.inGuild = true
+    stub.sent, stub.printed = {}, {}
+    _G.C_ChatInfo.InChatMessagingLockdown = function() return true end
+    ns.Send("hello", "GUILD")
+    stub.flushTimers()
+    eq(#stub.sent, 0, "message not attempted")
+    eq(#stub.printed, 1, "user is told")
+    _G.C_ChatInfo.InChatMessagingLockdown = function() return false end
+    ns.Send("hello", "GUILD")
+    stub.flushTimers()
+    eq(#stub.sent, 1, "sends again afterwards")
+    _G.C_ChatInfo.InChatMessagingLockdown = nil
 end)
 
 test("Chunk splits lines and wraps at 255 characters", function()

@@ -129,7 +129,7 @@ local function WhisperTotems()
             if not G.preview then
                 local target, msg = m.name, "Your totems (Earth / Fire / Water / Air): " .. l:gsub("^.-: ", "")
                 C_Timer.After((n - 1) * 0.5, function()
-                    local ok = pcall(SendChat, msg, "WHISPER", nil, target)
+                    local ok = SendChat(msg, "WHISPER", nil, target)
                     if not ok then Print("Couldn't whisper " .. ShortName(target) .. ".") end
                 end)
             end

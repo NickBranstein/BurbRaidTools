@@ -8,7 +8,22 @@ local UnitFullName, NormName = ns.UnitFullName, ns.NormName
 -- Chat
 ------------------------------------------------------------------------
 
-local SendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+local RawSendChat = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+
+-- True while the client blocks addon chat (boss encounters and similar).
+local function ChatLocked()
+    local check = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if not check then return false end
+    local ok, locked = pcall(check)
+    return ok and locked == true
+end
+
+-- Sends one chat line; returns true, or false and the reason. Never throws.
+-- Check the lockdown first: a blocked call raises ADDON_ACTION_BLOCKED, which pcall can't catch.
+local function SendChat(...)
+    if ChatLocked() then return false, "chat is locked right now" end
+    return pcall(RawSendChat, ...)
+end
 
 local CHANNELS = { "AUTO", "RAID", "RAID_WARNING", "PARTY", "GUILD", "SAY" }
 local CHANNEL_LABEL = {
@@ -54,17 +69,21 @@ end
 local function Send(text, pref)
     if not text or text == "" then return end
     local chan = ResolveChannel(pref)
+    -- The game blocks automated guild (and outdoor say) messages: they must be sent during the click
+    -- or slash command itself, so those lines can't be spaced out with a timer.
+    local needsClick = chan == "GUILD" or chan == "SAY"
     for i, line in ipairs(Chunk(text)) do
-        C_Timer.After((i - 1) * 0.3, function()
+        local function SendLine()
             if not chan then
                 Print("|cffaaaaaa(preview - not in a group)|r " .. line)
                 return
             end
-            local ok, err = pcall(SendChat, line, chan)
+            local ok, err = SendChat(line, chan)
             if not ok then
                 Print("|cffff5555Couldn't send message|r (chat may be blocked during boss encounters): " .. tostring(err))
             end
-        end)
+        end
+        if needsClick or i == 1 then SendLine() else C_Timer.After((i - 1) * 0.3, SendLine) end
     end
 end
 BRT.Send = Send
