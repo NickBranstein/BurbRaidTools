@@ -160,7 +160,9 @@ test("changelog versions are unique, newest first, without a leading v", functio
         assert(type(e.version) == "string" and e.version ~= "", "entry " .. i .. " has no version")
         assert(not e.version:find("^v"), e.version .. ": write versions as the tag, without a leading v")
         assert(not seen[e.version], "duplicate changelog version " .. e.version)
-        assert(#e.notes > 0, e.version .. " has no notes")
+        local sections = ns.ChangelogSections(e)
+        assert(#sections > 0, e.version .. " has no notes")
+        for _, sec in ipairs(sections) do assert(#sec[2] > 0, e.version .. ": " .. sec[1] .. " is empty") end
         seen[e.version] = true
     end
 end)
@@ -197,10 +199,13 @@ test("release notes cover exactly one version", function()
     for _, args in ipairs({ "", top.version }) do
         local body, code = RunNotes(args)
         eq(code, 0, "exit code for --notes " .. args)
-        local _, headings = body:gsub("\n?## ", "")
+        local _, headings = ("\n" .. body):gsub("\n## ", "")
         eq(headings, 1, "version headings in notes")
         assert(body:find("## Burb Raid Tools " .. top.version, 1, true), body)
-        for _, line in ipairs(top.notes) do assert(body:find("- " .. line, 1, true), "missing note: " .. line) end
+        for _, sec in ipairs(ns.ChangelogSections(top)) do
+            assert(body:find("### " .. sec[1], 1, true), "missing section: " .. sec[1])
+            for _, line in ipairs(sec[2]) do assert(body:find("- " .. line, 1, true), "missing note: " .. line) end
+        end
         for i = 2, #ns.CHANGELOG do
             assert(not body:find(ns.CHANGELOG[i].version, 1, true), "older version in notes: " .. ns.CHANGELOG[i].version)
         end

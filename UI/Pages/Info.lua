@@ -1,6 +1,6 @@
 -- Main window: Features and Changelog tabs.
 local _, ns = ...
-local FEATURES, CHANGELOG = ns.FEATURES, ns.CHANGELOG
+local FEATURES, CHANGELOG, ChangelogSections = ns.FEATURES, ns.CHANGELOG, ns.ChangelogSections
 local ScrollText, AccentHex = ns.ScrollText, ns.AccentHex
 
 
@@ -21,7 +21,10 @@ local function BuildChangelogPage(page)
         local hex, out = AccentHex(), {}
         for _, e in ipairs(CHANGELOG) do
             table.insert(out, "|cff" .. hex .. "v" .. e.version .. "|r")
-            for _, line in ipairs(e.notes) do table.insert(out, "  -  " .. line) end
+            for _, part in ipairs(ChangelogSections(e)) do
+                table.insert(out, "|cffffffff" .. part[1] .. "|r")
+                for _, line in ipairs(part[2]) do table.insert(out, "  -  " .. line) end
+            end
             table.insert(out, " ")
         end
         return table.concat(out, "\n")

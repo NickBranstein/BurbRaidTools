@@ -2,14 +2,21 @@
 
 ## 1.1.0
 
+### Features
+
 - Raid Groups shows the player count and how many tanks, healers, melee and ranged you have.
 - Right-click a player in Raid Groups to set their role by hand.
 - New Notes button in Raid Groups: keep private notes for each raid. Your note for the raid you're in is picked automatically.
-- Fixed saved messages to Guild or Say being blocked by the game.
+
+### Fixes
+
+- Saved messages to Guild or Say are no longer blocked by the game.
 - Honk now pops up a button to click, since the game blocks automatic guild messages.
 - Messages that can't be sent while the game has chat locked now say so instead of causing an error.
 - Now listed for WoW: Forever only.
 
 ## 1.0.0
+
+### Features
 
 - First release.

@@ -5,20 +5,31 @@ local _, ns = ...
 -- Add newest entries at the top. Each version is the git tag it ships as (no "v": 1.0.0, 1.1.0-beta).
 -- Releasing a tag requires a matching top entry (tests/run.lua checks this on a tagged commit).
 -- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
+-- Each version has `features` (new things), `fixes`, or both.
 local CHANGELOG = {
-    { version = "1.1.0", notes = {
-        "Raid Groups shows the player count and how many tanks, healers, melee and ranged you have.",
-        "Right-click a player in Raid Groups to set their role by hand.",
-        "New Notes button in Raid Groups: keep private notes for each raid. Your note for the raid you're in is picked automatically.",
-        "Fixed saved messages to Guild or Say being blocked by the game.",
-        "Honk now pops up a button to click, since the game blocks automatic guild messages.",
-        "Messages that can't be sent while the game has chat locked now say so instead of causing an error.",
-        "Now listed for WoW: Forever only.",
-    } },
-    { version = "1.0.0", notes = {
-        "First release.",
-    } },
+    { version = "1.1.0",
+        features = {
+            "Raid Groups shows the player count and how many tanks, healers, melee and ranged you have.",
+            "Right-click a player in Raid Groups to set their role by hand.",
+            "New Notes button in Raid Groups: keep private notes for each raid. Your note for the raid you're in is picked automatically.",
+        },
+        fixes = {
+            "Saved messages to Guild or Say are no longer blocked by the game.",
+            "Honk now pops up a button to click, since the game blocks automatic guild messages.",
+            "Messages that can't be sent while the game has chat locked now say so instead of causing an error.",
+            "Now listed for WoW: Forever only.",
+        },
+    },
+    { version = "1.0.0", features = { "First release." } },
 }
+
+-- The parts of an entry that have notes, in display order: { { title, lines }, ... }
+local function ChangelogSections(e)
+    local out = {}
+    if e.features then table.insert(out, { "Features", e.features }) end
+    if e.fixes then table.insert(out, { "Fixes", e.fixes }) end
+    return out
+end
 
 local FEATURES = {
     { "Quick bar", {
@@ -69,4 +80,5 @@ local FEATURES = {
 }
 
 ns.CHANGELOG = CHANGELOG
+ns.ChangelogSections = ChangelogSections
 ns.FEATURES = FEATURES

@@ -9,8 +9,12 @@ local ns = {}
 assert(loadfile("Data/Changelog.lua"))("BurbRaidTools", ns)
 
 local function Entry(out, e)
-    for _, line in ipairs(e.notes) do table.insert(out, "- " .. line) end
-    table.insert(out, "")
+    for _, sec in ipairs(ns.ChangelogSections(e)) do
+        table.insert(out, "### " .. sec[1])
+        table.insert(out, "")
+        for _, line in ipairs(sec[2]) do table.insert(out, "- " .. line) end
+        table.insert(out, "")
+    end
 end
 
 local function Full()

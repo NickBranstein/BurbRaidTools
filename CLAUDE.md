@@ -46,7 +46,7 @@ WoW addon for the **WoW: Forever** client (raid-leading helpers). Lua 5.1, WoW U
   the addon reads it as `ns.VERSION`, which is `dev` when unpackaged. Never write the literal token in a `.lua`
   file: the packager replaces it in Lua too.
 - For user-visible changes, add a `CHANGELOG` entry (Data/Changelog.lua, newest first, version = the tag it will
-  ship as), run `make changelog`, and update `FEATURES` if needed. Don't hand-edit CHANGELOG.md.
+  ship as; split into `features` and `fixes`), run `make changelog`, and update `FEATURES` if needed. Don't hand-edit CHANGELOG.md.
 
 ## Testing limits
 Tests use a permissive widget stub: they catch load errors, nil references, broken logic and leaked globals,
