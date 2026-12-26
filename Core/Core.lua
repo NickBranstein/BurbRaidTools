@@ -53,6 +53,7 @@ local DEFAULTS = {
     raidNotes = {}, -- instance ID (or "general") -> text
     selectedNote = "general",
     notesShown = false,
+    masterLootWindow = false, -- our Master Loot window (and hide Blizzard's master loot menu)
     hsOnReadyCheck = true,
     honk = false,
     bar = {

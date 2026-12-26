@@ -782,6 +782,65 @@ test("raid notes panel stays closed until opened, and remembers it", function()
     ns.gwin:Hide()
 end)
 
+test("master loot window: lists the corpse, rolls and gives by slot", function()
+    local LINK1, LINK2 = "|cffa335ee|Hitem:1|h[Crown]|h|r", "|cffff8000|Hitem:2|h[Band]|h|r"
+    local loot = { { link = LINK1, ml = true }, { link = "|cff1eff00|Hitem:3|h[Boots]|h|r", ml = false }, { link = LINK2, ml = true } }
+    local raid = { { "Gruk", "WARRIOR" }, { "Lightbeard", "PALADIN" }, { "Arrowind", "HUNTER" } }
+    local given
+    _G.GetNumLootItems = function() return #loot end
+    _G.GetLootSlotType = function(s) return loot[s] and loot[s].link and 1 or 0 end
+    _G.GetLootSlotLink = function(s) return loot[s] and loot[s].link end
+    _G.GetLootSlotInfo = function() return 134400 end
+    _G.GetMasterLootCandidate = function(s, i)
+        if not (loot[s] and loot[s].ml and raid[i]) then return nil end
+        return raid[i][1], raid[i][2], raid[i][2]
+    end
+    _G.GiveMasterLoot = function(s, i) given = { s, i } loot[s] = {} end
+    local win = ns.mlwin
+
+    DB.masterLootWindow = false
+    stub.FireEvent(BRT, "LOOT_OPENED")
+    eq(win:IsShown(), false, "off by default")
+
+    DB.masterLootWindow = true
+    stub.FireEvent(BRT, "LOOT_OPENED")
+    eq(win:IsShown(), true, "opens for the master looter")
+    local items = ns.MasterLootItems()
+    eq(#items, 2, "only items we can hand out")
+    eq(items[2].slot, 3, "keeps the real slot")
+    eq(ns.LootCandidates(3)[1].name, "Arrowind", "sorted by class")
+
+    S.inGroup, S.inRaid = true, true
+    BRT:StartRoll(LINK1, 20)
+    eq(BRT.roll.item, LINK1, "Roll uses the item link")
+    BRT:CancelRoll()
+
+    ns.ConfirmGive(3, LINK2, "Lightbeard")
+    eq(stub.popup, "BURBRAIDTOOLS_GIVE_LOOT", "asks first")
+    eq(given, nil, "nothing given before Yes")
+    StaticPopupDialogs.BURBRAIDTOOLS_GIVE_LOOT.OnAccept(nil, { slot = 3, link = LINK2, name = "Lightbeard" })
+    eq(given[1], 3, "gives that slot") eq(given[2], 2, "to that player's candidate index")
+    eq(ns.GiveLoot(3, LINK2, "Lightbeard"), false, "a looted slot can't be given twice")
+    stub.FireEvent(BRT, "LOOT_SLOT_CLEARED")
+    eq(#ns.MasterLootItems(), 1, "given item leaves the list")
+
+    stub.FireEvent(BRT, "LOOT_CLOSED")
+    eq(win:IsShown(), false, "closes with the loot")
+
+    local menuFn
+    _G.Menu = { ModifyMenu = function(tag, fn) if tag == "MENU_GROUP_LOOT" then menuFn = fn end end }
+    ns.HookBlizzardMasterLoot()
+    local acquired
+    menuFn(nil, { AddMenuAcquiredCallback = function(_, cb) acquired = cb end })
+    assert(acquired, "Blizzard's master loot menu is closed while our window is on")
+    DB.masterLootWindow, acquired = false, nil
+    menuFn(nil, { AddMenuAcquiredCallback = function(_, cb) acquired = cb end })
+    eq(acquired, nil, "and left alone when it's off")
+
+    _G.Menu, _G.GetNumLootItems, _G.GetLootSlotType, _G.GetLootSlotLink, _G.GetLootSlotInfo = nil, nil, nil, nil, nil
+    _G.GetMasterLootCandidate, _G.GiveMasterLoot = nil, nil
+end)
+
 ------------------------------------------------------------------------
 -- Auto-invite / auto-promote parsing
 ------------------------------------------------------------------------

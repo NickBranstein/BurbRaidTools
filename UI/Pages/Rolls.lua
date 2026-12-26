@@ -11,6 +11,7 @@ ns.OnLoad(function(db) DB = db end)
 local rollItemEdit, rollStatus, rollResults
 
 function BRT:UpdateRollUI()
+    ns.RefreshMasterLoot()
     if not rollStatus then return end
     local r = self.roll or self.lastRoll
     if self.roll then

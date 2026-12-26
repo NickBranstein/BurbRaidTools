@@ -7,6 +7,10 @@ local _, ns = ...
 -- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
 -- Each version has `features` (new things), `fixes`, or both.
 local CHANGELOG = {
+    { version = "1.3.0", features = {
+        "New Master Loot window: as master looter, see the items on a corpse with a Roll and a Give button for each. Turn it on in Settings.",
+        "It keeps working with addons that loot items for you, and hides Blizzard's master loot menu while it's on.",
+    } },
     { version = "1.2.0", features = {
         "Raid Groups also shows how many of each class you have, under the role counts.",
     } },
@@ -66,6 +70,7 @@ local FEATURES = {
     } },
     { "Master looter", {
         "Right-click a player in Raid Groups to make them master looter (raid leader only).",
+        "Master Loot window (turn it on in Settings): every item on the corpse with Roll (opens Loot Rolls) and Give (pick anyone who can receive it).",
     } },
     { "Healthstones", {
         "Quiet check of who has a healthstone - runs on your ready check or when you click the button.",

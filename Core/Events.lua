@@ -17,6 +17,9 @@ BRT:RegisterEvent("CHAT_MSG_ADDON")
 BRT:RegisterEvent("READY_CHECK")
 BRT:RegisterEvent("INSPECT_READY")
 BRT:RegisterEvent("CHAT_MSG_WHISPER")
+BRT:RegisterEvent("LOOT_OPENED")
+BRT:RegisterEvent("LOOT_SLOT_CLEARED")
+BRT:RegisterEvent("LOOT_CLOSED")
 if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(ns.COMM_PREFIX) end
 BRT:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
     if event == "ADDON_LOADED" and arg1 == ADDON then
@@ -26,6 +29,8 @@ BRT:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
         ns.CreateBar()
         ns.CreateMinimapButton()
         ns.CreateGroupsWindow()
+        ns.CreateMasterLootWindow()
+        ns.HookBlizzardMasterLoot()
         ns.CreateOptionsPanel()
         self:ApplyTheme()
         self:UpdateMinimapButton()
@@ -36,6 +41,8 @@ BRT:SetScript("OnEvent", function(self, event, arg1, arg2, arg3, arg4)
         self:OnReadyCheck(arg1)
     elseif event == "INSPECT_READY" then
         self:OnInspectReady(arg1)
+    elseif event == "LOOT_OPENED" or event == "LOOT_SLOT_CLEARED" or event == "LOOT_CLOSED" then
+        self:OnLootEvent(event)
     elseif event == "CHAT_MSG_WHISPER" then
         self:OnWhisper(arg1, arg2)
     elseif event == "PLAYER_ENTERING_WORLD" or event == "PARTY_LEADER_CHANGED" then
