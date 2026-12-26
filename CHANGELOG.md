@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+### Features
+
+- Raid Groups also shows how many of each class you have, under the role counts.
+
 ## 1.1.0
 
 ### Features

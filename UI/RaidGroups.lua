@@ -14,7 +14,8 @@ local WhisperTotems, PostTotems, AutoSuggestTotems = ns.WhisperTotems, ns.PostTo
 local RAID_BUFFS, GROUP_BUFFS, PREVIEW_ROSTER = ns.RAID_BUFFS, ns.GROUP_BUFFS, ns.PREVIEW_ROSTER
 local ELEMENTS, ELEMENT_COLOR = ns.ELEMENTS, ns.ELEMENT_COLOR
 local ROLES, ROLE_BY_KEY = ns.ROLES, ns.ROLE_BY_KEY
-local RoleOf, RoleOverride, SetRoleOverride, CountRoles = ns.RoleOf, ns.RoleOverride, ns.SetRoleOverride, ns.CountRoles
+local RoleOf, RoleOverride, SetRoleOverride, CountRoles, CountClasses =
+    ns.RoleOf, ns.RoleOverride, ns.SetRoleOverride, ns.CountRoles, ns.CountClasses
 local DB
 ns.OnLoad(function(db) DB = db end)
 
@@ -279,6 +280,16 @@ local function RoleCountText()
     return table.concat(parts, "     ")
 end
 
+-- "Warrior 5    Paladin 3 ..." in class colors.
+local function ClassCountText()
+    local parts = {}
+    for _, c in ipairs(CountClasses(G.members)) do
+        local r, g, b = ClassColor(c.class)
+        table.insert(parts, ("|cff%02x%02x%02x%s|r |cffffffff%d|r"):format(r * 255, g * 255, b * 255, ClassName(c.class), c.count))
+    end
+    return table.concat(parts, "    ")
+end
+
 Render = function()
     if not gwin or not gwin:IsShown() then return end
     ResetBadges()
@@ -313,7 +324,8 @@ Render = function()
     for _, m in ipairs(G.members) do if m.class then raidClasses[m.class] = true end end
 
     gwin.roleCounts:SetText(RoleCountText())
-    y = y + 22
+    gwin.classCounts:SetText(ClassCountText())
+    y = y + 42
 
     gwin.lootText:ClearAllPoints()
     gwin.lootText:SetPoint("TOPRIGHT", -14, -y - 2)
@@ -512,6 +524,8 @@ local function CreateGroupsWindow()
     gwin.lootText:SetJustifyH("RIGHT")
     gwin.roleCounts = Label(gwin, "")
     gwin.roleCounts:SetPoint("TOP", 0, -67)
+    gwin.classCounts = Label(gwin, "")
+    gwin.classCounts:SetPoint("TOP", 0, -87)
     gwin.raidLabel = Label(gwin, "Raid-wide")
     gwin.groupsLabel = Label(gwin, "Groups")
     gwin.hint = Label(gwin, "Drag or click to move - right-click for loot and role", F_SMALL)

@@ -7,6 +7,9 @@ local _, ns = ...
 -- After editing, run `make changelog` to regenerate CHANGELOG.md for the download sites.
 -- Each version has `features` (new things), `fixes`, or both.
 local CHANGELOG = {
+    { version = "1.2.0", features = {
+        "Raid Groups also shows how many of each class you have, under the role counts.",
+    } },
     { version = "1.1.0",
         features = {
             "Raid Groups shows the player count and how many tanks, healers, melee and ranged you have.",
@@ -49,7 +52,7 @@ local FEATURES = {
         "Optional DBM / BigWigs break bar. World marker buttons (left-click place, right-click clear).",
     } },
     { "Raid Groups", {
-        "Player count with tank, healer, melee and ranged totals, worked out from talents (right-click a player to correct one).",
+        "Player count with tank, healer, melee and ranged totals, worked out from talents (right-click a player to correct one), plus a count of each class.",
         "All 8 groups with class colors, raid lead / assist / master looter icons.",
         "Raid-wide and per-group buff coverage using real spell icons (or short words).",
         "Talent-dependent buffs are confirmed through Burb Raid Tools reports, or by inspecting players who don't have the addon (like View Talents).",

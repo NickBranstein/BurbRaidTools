@@ -90,6 +90,25 @@ local function CountRoles(list)
     return out
 end
 
+-- { { class = "WARRIOR", count = 5 }, ... }: every class in CLASSES order (0 if missing),
+-- then any other class in the raid.
+local function CountClasses(list)
+    local counts, out = {}, {}
+    for _, m in ipairs(list) do
+        if m.class then counts[m.class] = (counts[m.class] or 0) + 1 end
+    end
+    for _, class in ipairs(ns.CLASSES) do
+        table.insert(out, { class = class, count = counts[class] or 0 })
+        counts[class] = nil
+    end
+    local extra = {}
+    for class in pairs(counts) do table.insert(extra, class) end
+    table.sort(extra)
+    for _, class in ipairs(extra) do table.insert(out, { class = class, count = counts[class] }) end
+    return out
+end
+
+ns.CountClasses = CountClasses
 ns.ROLE_BY_KEY = ROLE_BY_KEY
 ns.RoleFromTalents = RoleFromTalents
 ns.RoleFlag = RoleFlag

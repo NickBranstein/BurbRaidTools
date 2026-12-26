@@ -9,6 +9,9 @@ local ROLES = {
     { key = "ranged", name = "Ranged", plural = "Ranged",  color = { 0.8, 0.62, 1 } },
 }
 
+-- Class order for the class counts in Raid Groups.
+local CLASSES = { "WARRIOR", "PALADIN", "SHAMAN", "DRUID", "PRIEST", "ROGUE", "HUNTER", "MAGE", "WARLOCK" }
+
 -- Classes with only one role: no talents needed.
 local FIXED_ROLE = { ROGUE = "melee", HUNTER = "ranged", MAGE = "ranged", WARLOCK = "ranged" }
 -- Unknown players count as damage: the kind each class is assumed to be until talents say otherwise.
@@ -78,6 +81,7 @@ local ROLE_TALENTS = {
     },
 }
 
+ns.CLASSES = CLASSES
 ns.ROLES = ROLES
 ns.FIXED_ROLE = FIXED_ROLE
 ns.GUESS_DPS = GUESS_DPS
