@@ -2,7 +2,6 @@
 -- Each call names its loot slot, so this keeps working when another addon loots slots
 -- directly (Blizzard's own window then loses track of which item was clicked).
 local _, ns = ...
-local BRT = ns.BRT
 local Print, ShortName = ns.Print, ns.ShortName
 local DB
 ns.OnLoad(function(db) DB = db end)
@@ -18,12 +17,17 @@ local function HasCandidates(slot)
     return false
 end
 
+-- True if this loot slot is an item you can hand out as master looter.
+local function IsMasterLootSlot(slot)
+    return GetLootSlotType(slot) == ITEM_SLOT and HasCandidates(slot)
+end
+
 -- { { slot = 2, link = "|cff...|r", icon = 133000 }, ... } for the open corpse.
 local function MasterLootItems()
     local out = {}
     if not (GetNumLootItems and GetLootSlotType and GetMasterLootCandidate) then return out end
     for slot = 1, GetNumLootItems() or 0 do
-        if GetLootSlotType(slot) == ITEM_SLOT and HasCandidates(slot) then
+        if IsMasterLootSlot(slot) then
             local icon = GetLootSlotInfo and GetLootSlotInfo(slot)
             table.insert(out, { slot = slot, link = GetLootSlotLink(slot) or "?", icon = icon })
         end
@@ -75,11 +79,11 @@ local function ConfirmGive(slot, link, name)
     if dlg then dlg.data = data end
 end
 
--- With our window on, Blizzard's master loot menu and player list close as soon as they open.
+-- With our buttons on, Blizzard's master loot menu and player list close as soon as they open.
 local function HookBlizzardMasterLoot()
     if Menu and Menu.ModifyMenu then
         Menu.ModifyMenu("MENU_GROUP_LOOT", function(_, root)
-            if not DB.masterLootWindow then return end
+            if not DB.masterLootButtons then return end
             root:AddMenuAcquiredCallback(function()
                 C_Timer.After(0, function()
                     local manager = Menu.GetManager and Menu.GetManager()
@@ -90,17 +94,12 @@ local function HookBlizzardMasterLoot()
     end
     if MasterLooterFrame and _G.MasterLooterFrame_Show then
         hooksecurefunc("MasterLooterFrame_Show", function()
-            if DB.masterLootWindow then MasterLooterFrame:Hide() end
+            if DB.masterLootButtons then MasterLooterFrame:Hide() end
         end)
     end
 end
 
-function BRT:OnLootEvent(event)
-    if event == "LOOT_CLOSED" then ns.HideMasterLoot() return end
-    if event == "LOOT_OPENED" and DB.masterLootWindow and #MasterLootItems() > 0 then ns.ShowMasterLoot() end
-    ns.RefreshMasterLoot()
-end
-
+ns.IsMasterLootSlot = IsMasterLootSlot
 ns.MasterLootItems = MasterLootItems
 ns.LootCandidates = Candidates
 ns.GiveLoot = GiveLoot

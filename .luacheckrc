@@ -35,7 +35,7 @@ read_globals = {
     "Ambiguate", "CanInspect", "ChatEdit_InsertLink", "ClearInspectPlayer", "ConvertToRaid",
     "DoReadyCheck", "GetActiveSpecGroup", "GetAddOnMetadata", "GetCurrentKeyBoardFocus",
     "GetCursorPosition", "GetGameTime", "GetInstanceInfo", "GetItemCount", "GetLootMethod", "GetLootSlotInfo", "GetLootSlotLink", "GetLootSlotType",
-    "GetMasterLootCandidate", "GetNumLootItems", "GiveMasterLoot", "MasterLooterFrame", "Menu", "GetMinimapShape",
+    "GetMasterLootCandidate", "GetNumLootItems", "GiveMasterLoot", "LootFrame", "MasterLooterFrame", "Menu", "ScrollUtil", "GetMinimapShape",
     "GetNormalizedRealmName", "GetNumGroupMembers", "GetNumTalentTabs", "GetNumTalents",
     "GetRaidRosterInfo", "GetSpellInfo", "GetSpellTexture", "GetTalentInfo", "GetTime",
     "GetUnitName", "InCombatLockdown", "InviteUnit", "IsGuildMember", "IsInGroup", "IsInGuild",

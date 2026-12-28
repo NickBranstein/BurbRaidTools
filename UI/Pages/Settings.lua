@@ -50,11 +50,11 @@ local function BuildSettingsPage(page)
     Label(page, "Message buttons: tick \"Show on quick bar\"\non the Messages tab.", F_SMALL):SetPoint("TOPLEFT", 12, y - 4)
 
     Label(page, "Master Loot"):SetPoint("TOPLEFT", 10, y - 44)
-    local ml = Check(page, "Master loot window", function() return DB.masterLootWindow end,
-        function(v) DB.masterLootWindow = v if not v then ns.HideMasterLoot() end end)
+    local ml = Check(page, "Master loot buttons", function() return DB.masterLootButtons end,
+        function(v) DB.masterLootButtons = v ns.RefreshMasterLoot() end)
     ml:SetPoint("TOPLEFT", 12, y - 66)
-    ns.Tooltip(ml, "Master loot window", "When you loot a corpse as master looter, lists the items to hand out,",
-        "with a Roll and a Give button for each.", "Also hides Blizzard's master loot menu while it's on.")
+    ns.Tooltip(ml, "Master loot buttons", "As master looter, adds Roll and Give buttons to the loot window",
+        "for each item you hand out.", "Also hides Blizzard's master loot menu while it's on.")
 
     -- Right column: look
     local x = 300

@@ -782,7 +782,7 @@ test("raid notes panel stays closed until opened, and remembers it", function()
     ns.gwin:Hide()
 end)
 
-test("master loot window: lists the corpse, rolls and gives by slot", function()
+test("master loot buttons: in the loot window rows, roll and give by slot", function()
     local LINK1, LINK2 = "|cffa335ee|Hitem:1|h[Crown]|h|r", "|cffff8000|Hitem:2|h[Band]|h|r"
     local loot = { { link = LINK1, ml = true }, { link = "|cff1eff00|Hitem:3|h[Boots]|h|r", ml = false }, { link = LINK2, ml = true } }
     local raid = { { "Gruk", "WARRIOR" }, { "Lightbeard", "PALADIN" }, { "Arrowind", "HUNTER" } }
@@ -790,29 +790,62 @@ test("master loot window: lists the corpse, rolls and gives by slot", function()
     _G.GetNumLootItems = function() return #loot end
     _G.GetLootSlotType = function(s) return loot[s] and loot[s].link and 1 or 0 end
     _G.GetLootSlotLink = function(s) return loot[s] and loot[s].link end
-    _G.GetLootSlotInfo = function() return 134400 end
     _G.GetMasterLootCandidate = function(s, i)
         if not (loot[s] and loot[s].ml and raid[i]) then return nil end
         return raid[i][1], raid[i][2], raid[i][2]
     end
     _G.GiveMasterLoot = function(s, i) given = { s, i } loot[s] = {} end
-    local win = ns.mlwin
 
-    DB.masterLootWindow = false
-    stub.FireEvent(BRT, "LOOT_OPENED")
-    eq(win:IsShown(), false, "off by default")
+    -- A stand-in for Blizzard's loot window: its rows and the resize it runs on every open.
+    local rowFrames, initCb = {}, nil
+    local box = stub.NewWidget("Frame")
+    box.ForEachFrame = function(_, fn) for _, r in ipairs(rowFrames) do fn(r) end end
+    local lf = stub.NewWidget("Frame")
+    lf.ScrollBox, lf.width = box, 220
+    function lf:Resize() self.width = 220 end
+    lf.GetWidth = function(self) return self.width end
+    lf.SetWidth = function(self, w) self.width = w end
+    _G.LootFrame = lf
+    local hooks = {}
+    _G.hooksecurefunc = function(t, name, fn)
+        if type(t) == "table" then local old = t[name] t[name] = function(...) old(...) fn(...) end hooks[name] = true end
+    end
+    _G.ScrollUtil = { AddInitializedFrameCallback = function(_, cb, _, existing)
+        initCb = cb
+        if existing then for _, r in ipairs(rowFrames) do cb(nil, r) end end
+    end }
+    local function NewRow(slot)
+        local r = stub.NewWidget("Frame")
+        r.GetSlotIndex = function() return slot end
+        table.insert(rowFrames, r)
+        if initCb then initCb(nil, r) end
+        return r
+    end
+    assert(ns.HookLootFrame(), "hooks the loot window")
+    assert(hooks.Resize, "widens after Blizzard's resize")
 
-    DB.masterLootWindow = true
+    DB.masterLootButtons = false
+    local r1, r2, r3 = NewRow(1), NewRow(2), NewRow(3)
+    lf:Resize()
+    eq(lf.width, 220, "off: normal width")
+    eq(r1.brtLoot, nil, "off: no buttons")
+
+    DB.masterLootButtons = true
+    lf:Resize()
+    eq(lf.width, 324, "widened while there's loot to hand out")
     stub.FireEvent(BRT, "LOOT_OPENED")
-    eq(win:IsShown(), true, "opens for the master looter")
-    local items = ns.MasterLootItems()
-    eq(#items, 2, "only items we can hand out")
-    eq(items[2].slot, 3, "keeps the real slot")
+    assert(r1.brtLoot and r1.brtLoot.roll:IsShown() and r1.brtLoot.give:IsShown(), "buttons on a master loot item")
+    eq(r2.brtLoot, nil, "no buttons on other loot")
     eq(ns.LootCandidates(3)[1].name, "Arrowind", "sorted by class")
 
     S.inGroup, S.inRaid = true, true
-    BRT:StartRoll(LINK1, 20)
-    eq(BRT.roll.item, LINK1, "Roll uses the item link")
+    r1.brtLoot.roll:Fire("OnClick")
+    eq(BRT.roll.item, LINK1, "Roll uses the row's item")
+    eq(BRT.currentTab, "rolls", "and opens Loot Rolls")
+    ns.RefreshMasterLoot()
+    eq(r1.brtLoot.roll:GetText():match("^End") ~= nil, true, "the rolling row can end it")
+    ns.UpdateLootRow(r3)
+    eq(r3.brtLoot.roll:GetText(), "Roll", "other rows wait")
     BRT:CancelRoll()
 
     ns.ConfirmGive(3, LINK2, "Lightbeard")
@@ -822,23 +855,25 @@ test("master loot window: lists the corpse, rolls and gives by slot", function()
     eq(given[1], 3, "gives that slot") eq(given[2], 2, "to that player's candidate index")
     eq(ns.GiveLoot(3, LINK2, "Lightbeard"), false, "a looted slot can't be given twice")
     stub.FireEvent(BRT, "LOOT_SLOT_CLEARED")
-    eq(#ns.MasterLootItems(), 1, "given item leaves the list")
+    eq(r3.brtLoot.roll:IsShown(), false, "given item loses its buttons")
 
-    stub.FireEvent(BRT, "LOOT_CLOSED")
-    eq(win:IsShown(), false, "closes with the loot")
+    loot = { { link = "|cff1eff00|Hitem:3|h[Boots]|h|r", ml = false } }
+    lf:Resize()
+    eq(lf.width, 220, "normal loot keeps the normal width")
 
     local menuFn
     _G.Menu = { ModifyMenu = function(tag, fn) if tag == "MENU_GROUP_LOOT" then menuFn = fn end end }
     ns.HookBlizzardMasterLoot()
     local acquired
     menuFn(nil, { AddMenuAcquiredCallback = function(_, cb) acquired = cb end })
-    assert(acquired, "Blizzard's master loot menu is closed while our window is on")
-    DB.masterLootWindow, acquired = false, nil
+    assert(acquired, "Blizzard's master loot menu is closed while the buttons are on")
+    DB.masterLootButtons, acquired = false, nil
     menuFn(nil, { AddMenuAcquiredCallback = function(_, cb) acquired = cb end })
-    eq(acquired, nil, "and left alone when it's off")
+    eq(acquired, nil, "and left alone when they're off")
 
-    _G.Menu, _G.GetNumLootItems, _G.GetLootSlotType, _G.GetLootSlotLink, _G.GetLootSlotInfo = nil, nil, nil, nil, nil
-    _G.GetMasterLootCandidate, _G.GiveMasterLoot = nil, nil
+    _G.hooksecurefunc = function() end
+    _G.Menu, _G.LootFrame, _G.ScrollUtil = nil, nil, nil
+    _G.GetNumLootItems, _G.GetLootSlotType, _G.GetLootSlotLink, _G.GetMasterLootCandidate, _G.GiveMasterLoot = nil, nil, nil, nil, nil
 end)
 
 ------------------------------------------------------------------------

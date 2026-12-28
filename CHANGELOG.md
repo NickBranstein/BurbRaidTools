@@ -4,8 +4,8 @@
 
 ### Features
 
-- New Master Loot window: as master looter, see the items on a corpse with a Roll and a Give button for each. Turn it on in Settings.
-- It keeps working with addons that loot items for you, and hides Blizzard's master loot menu while it's on.
+- New master loot buttons: as master looter, each item you hand out gets Roll and Give buttons in the loot window. Turn them on in Settings.
+- They keep working with addons that loot items for you, and hide Blizzard's master loot menu while they're on.
 
 ## 1.2.0
 
