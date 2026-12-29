@@ -816,7 +816,7 @@ test("master loot buttons: in the loot window rows, roll and give by slot", func
     end }
     local function NewRow(slot)
         local r = stub.NewWidget("Frame")
-        r.GetSlotIndex = function() return slot end
+        r.GetElementData = function() return { slotIndex = slot } end
         table.insert(rowFrames, r)
         if initCb then initCb(nil, r) end
         return r
@@ -856,6 +856,12 @@ test("master loot buttons: in the loot window rows, roll and give by slot", func
     eq(ns.GiveLoot(3, LINK2, "Lightbeard"), false, "a looted slot can't be given twice")
     stub.FireEvent(BRT, "LOOT_SLOT_CLEARED")
     eq(r3.brtLoot.roll:IsShown(), false, "given item loses its buttons")
+
+    -- A row the scroll list released has no element data method (Blizzard's GetSlotIndex errors then).
+    r1.GetElementData = nil
+    r1.GetSlotIndex = function() error("released row") end
+    stub.FireEvent(BRT, "LOOT_SLOT_CLEARED")
+    eq(r1.brtLoot.roll:IsShown(), false, "released row: buttons hidden, no error")
 
     loot = { { link = "|cff1eff00|Hitem:3|h[Boots]|h|r", ml = false } }
     lf:Resize()

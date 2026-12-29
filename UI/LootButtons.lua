@@ -17,8 +17,15 @@ local rows = {} -- every loot row we've seen (Blizzard reuses them)
 
 local function Active() return DB.masterLootButtons and #MasterLootItems() > 0 end
 
+-- The row's loot slot, or nil when the scroll list has released the row (its element data is gone then).
+local function RowSlot(row)
+    local data = row.GetElementData and row:GetElementData()
+    return type(data) == "table" and data.slotIndex or nil
+end
+
 local function GiveMenu(btn)
-    local slot = btn.row:GetSlotIndex()
+    local slot = RowSlot(btn.row)
+    if not slot then return end
     local link = GetLootSlotLink(slot)
     if not (MenuUtil and MenuUtil.CreateContextMenu) then Print("Giving loot needs the game's menus.") return end
     local list = Candidates(slot)
@@ -34,7 +41,8 @@ local function GiveMenu(btn)
 end
 
 local function RollClick(btn)
-    local link = GetLootSlotLink(btn.row:GetSlotIndex())
+    local slot = RowSlot(btn.row)
+    local link = slot and GetLootSlotLink(slot)
     if not link then return end
     if BRT.roll and BRT.roll.item == link then
         BRT:FinishRoll()
@@ -48,7 +56,7 @@ end
 local function UpdateRow(row)
     rows[row] = true
     local b = row.brtLoot
-    local slot = row.GetSlotIndex and row:GetSlotIndex()
+    local slot = RowSlot(row)
     local show = DB.masterLootButtons and slot and IsMasterLootSlot(slot)
     if not show then
         if b then b.roll:Hide() b.give:Hide() end
